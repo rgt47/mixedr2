@@ -107,8 +107,12 @@ expect_true(all(res_s$tau_ratio == 1), info = 'tau_ratio recorded')
 
 # Parallel and sequential runs give identical replicates. Workers
 # must inherit the session RNG kind (bug found 2026-11-17).
+# Workers are new R processes, so the package must be installed.
+# requireNamespace() is also TRUE after pkgload::load_all(), which
+# installs nothing. R CMD check installs it and runs this test.
 if (requireNamespace("furrr", quietly = TRUE) &&
-    requireNamespace("mixedr2", quietly = TRUE)) {
+    length(find.package("mixedr2", lib.loc = .libPaths(),
+                        quiet = TRUE)) > 0) {
   old_kind <- RNGkind()
   RNGkind("L'Ecuyer-CMRG")
   row <- tibble::tibble(
